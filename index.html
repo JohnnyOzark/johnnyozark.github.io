@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101e28">
+  <meta name="description" content="Private, offline workout and body measurement tracker with on-device saving and backup exports.">
+  <title>Lift Log · Workout Tracker</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" sizes="192x192" href="./icon-192.png">
+  <style>
+    :root { color-scheme: dark; --bg:#0c161d; --surface:#13232d; --surface2:#1a303b; --border:#29414c; --ink:#eef6f8; --muted:#9ab1bd; --blue:#73d5dc; --blue2:#258b9d; --success:#8fe5b6; --warn:#f1c989; --radius:17px; }
+    * {box-sizing:border-box} html {font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+    body { margin:0; min-height:100vh; background:radial-gradient(90vw 460px at 30% -160px,#244653 0%,transparent 100%),var(--bg); }
+    button, input, textarea, select {font:inherit} button {cursor:pointer} button:focus-visible, input:focus-visible, textarea:focus-visible {outline:2px solid var(--blue); outline-offset:2px}
+    .shell {max-width:900px;margin:0 auto;padding:18px 16px max(38px,env(safe-area-inset-bottom))}
+    header {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 18px}
+    .brand {display:flex;align-items:center;gap:12px}.logo {width:43px;height:43px;border-radius:14px;background:linear-gradient(140deg,#88e8d6,#44a9be);display:grid;place-items:center;color:#07232a;font-size:22px;font-weight:900;box-shadow:0 6px 20px #55ced126}
+    h1 {font-size:20px;line-height:1.2;margin:0;letter-spacing:-.6px}.sub {font-size:12px;color:var(--muted);margin-top:3px}
+    .status {border-radius:99px;padding:7px 10px;color:var(--success);background:#20403a;font-size:12px;font-weight:600;white-space:nowrap}.status.bad {background:#47302c;color:#ffd1b6}
+    .hero {border:1px solid #35616a;background:linear-gradient(120deg,#173c49,#183039);padding:18px;border-radius:21px;display:grid;gap:12px;margin-bottom:16px;}
+    .hero-head {display:flex;align-items:center;justify-content:space-between;gap:12px}.eyebrow {text-transform:uppercase;letter-spacing:.11em;font-size:10px;font-weight:800;color:#9bd2db}
+    .hero-title {font-size:21px;font-weight:750;line-height:1.25;margin-top:4px}.hero-stats {display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+    .mini-stat {border:1px solid #3b606a90;background:#0a222b66;padding:11px;border-radius:13px}.mini-num {font-weight:780;font-size:20px;letter-spacing:-.5px}.mini-lbl {font-size:11px;color:#aed0d6;margin-top:3px}
+    .tabbar {display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#182b34;border:1px solid var(--border);padding:5px;border-radius:15px;margin-bottom:18px}
+    .tab {background:transparent;color:var(--muted);padding:12px 4px;border:0;border-radius:10px;font-size:13px;font-weight:650}.tab.active {background:#315563;color:#eaffff}
+    .card {background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:17px;margin-bottom:12px}
+    h2 {font-size:19px;letter-spacing:-.45px;margin:0 0 6px} h3 {font-size:16px;margin:0;letter-spacing:-.25px}
+    p {margin:7px 0;line-height:1.55;color:var(--muted);font-size:13px}
+    .sectionhead {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 13px}.small {font-size:12px;color:var(--muted)}
+    .weekbar {display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-bottom:14px}.weekcontrols {display:flex;align-items:center;gap:7px}
+    .weekdate {display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--border);border-radius:11px;min-height:43px;padding:7px 10px;color:var(--ink);font-size:13px;font-weight:650;min-width:156px}
+    input[type=date] {color:var(--ink);color-scheme:dark}.arrow {border:1px solid var(--border);background:var(--surface2);color:var(--ink);width:40px;height:40px;border-radius:12px;font-size:19px}
+    .pillrow {display:flex;gap:8px;margin-bottom:14px}.pill {flex:1;padding:10px 5px;border-radius:11px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-weight:700;font-size:13px}.pill.active {background:#205261;border-color:#4499a4;color:#cfffff}
+    .progressline {height:8px;background:#29404a;border-radius:30px;overflow:hidden;margin-top:11px}.progressfill {height:100%;background:linear-gradient(90deg,#3aafbb,#8de5c9);transition:width .2s ease}
+    .exercisehead {display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:14px}.exercise-title {font-weight:720;font-size:15px}.exercise-target {font-size:12px;color:var(--muted);margin-top:4px}
+    .tick {border:1px solid #478a7c;border-radius:99px;color:var(--success);padding:4px 7px;font-size:11px;font-weight:700}
+    .setgrid {display:grid;grid-template-columns: minmax(68px,.75fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+    .fieldlabel {font-size:11px;color:var(--muted);font-weight:620;padding-bottom:2px}
+    .setlabel {display:flex;align-items:center;gap:6px;font-weight:620;font-size:13px;min-height:43px}
+    input[type=checkbox] {width:19px;height:19px;margin:0;accent-color:var(--blue2);flex-shrink:0}
+    .txt {width:100%;min-width:0;border:1px solid #3a5560;border-radius:10px;background:#0c1e27;color:#f5ffff;padding:11px 10px;height:43px;font-size:15px}
+    .txt::placeholder, textarea::placeholder {color:#748f9b}.txt:disabled {opacity:.5}.hint {font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
+    textarea {width:100%;min-height:80px;resize:vertical;border:1px solid #3a5560;border-radius:11px;background:#0c1e27;color:#f5ffff;padding:11px;line-height:1.45}
+    .btn {border:0;background:#66cbd1;color:#092b31;border-radius:11px;padding:12px 15px;min-height:44px;font-weight:750;font-size:13px}.btn.secondary {color:var(--ink);background:var(--surface2);border:1px solid var(--border)}.btn.danger {background:#4a292b;color:#ffcaca;border:1px solid #754244}.btn:disabled {opacity:.55}
+    .actions {display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}.actions .btn {flex:1}
+    .statgrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}.stat {background:var(--surface2);border:1px solid var(--border);border-radius:13px;padding:12px}
+    .stat .k {font-size:11px;color:var(--muted)}.stat .v {font-size:23px;font-weight:780;margin-top:5px}.stat .u {font-size:11px;color:var(--muted)}
+    .measuregrid {display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.measure {background:#142d36;border:1px solid #274653;border-radius:12px;padding:10px}.measure label {display:block;color:#bad0d8;font-size:12px;margin-bottom:7px}
+    .historyrow {display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding:12px 0;gap:8px}.historyrow:last-child{border-bottom:0}.historyleft {display:grid;gap:4px}.historyright {color:var(--blue);font-size:12px;font-weight:650}
+    .bargraph {width:100%;height:180px;overflow:visible}.empty {text-align:center;border:1px dashed #496472;border-radius:14px;padding:30px 18px;color:var(--muted)}
+    .footer {margin:22px 0 0;text-align:center;color:#72929e;font-size:11px;line-height:1.6}.fine {font-size:12px;color:var(--muted)}
+    .notice {background:#24352c;color:#c3e9d2;border:1px solid #42634b;border-radius:12px;padding:11px 13px;font-size:12px;line-height:1.5;margin-bottom:14px}.notice.warn {background:#40321c;color:#f5d69a;border-color:#735c30}
+    .fileInput {position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+    @media (min-width:720px){.shell{padding-top:30px}.hero {padding:24px}.mainwide {display:grid;grid-template-columns:1fr 1fr;gap:12px}.mainwide .card{margin:0 0 12px}.brand h1 {font-size:23px}}
+    @media (max-width:360px){.shell{padding:12px}.mini-num{font-size:17px}.hero-stats{gap:5px}.mini-stat{padding:8px}.weekdate{min-width:140px}.txt{font-size:14px}}
+  </style>
+</head>
+<body>
+ <main class="shell" id="app"><div class="card">Opening your workout tracker…</div></main>
+ <input id="restoreFile" type="file" accept=".json,application/json" class="fileInput" aria-label="Choose a backup file">
+<script>
+(function(){'use strict';
+ const ROUTINE=[
+  {id:'mon',day:'Monday',offset:0,focus:'Chest & Back',exercises:[['bench','Bench press',3,'8–10 reps'],['cable-row','Seated cable row',3,'8–12 reps'],['leg-press','Leg press',3,'8–10 reps'],['leg-curl','Seated leg curl',2,'10–12 reps'],['lateral','Dumbbell lateral raises',2,'12–15 reps'],['plank','Plank',2,'30–45 seconds',true]]},
+  {id:'wed',day:'Wednesday',offset:2,focus:'Legs',exercises:[['squat','Squat',3,'8–10 reps'],['rdl','Dumbbell Romanian deadlift',3,'8–10 reps'],['pulldown','Lat pulldown',3,'8–12 reps'],['incline','Incline dumbbell press',2,'8–12 reps'],['lunge','Reverse lunges',2,'8–10 reps per leg'],['bicep','Biceps curls',2,'10–15 reps']]},
+  {id:'fri',day:'Friday',offset:4,focus:'Arms & Shoulders',exercises:[['shoulder','Dumbbell shoulder press',3,'8–10 reps'],['chest','Chest press machine',2,'8–12 reps'],['row','Chest-supported row',3,'8–12 reps'],['leg','Leg press',2,'10–12 reps'],['curl','Seated leg curl',2,'10–15 reps'],['biceps','Biceps curls',2,'10–15 reps'],['triceps','Triceps rope pushdowns',2,'10–15 reps']]}
+ ];
+ const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+ const DB_NAME='liftlog_v1', STORE_NAME='keyvalues', LOCAL_KEY='liftlog_safe_copy_v1';
+ const blank=()=>({version:1,updatedAt:0,settings:{startWeight:200,goalWeight:175},sessions:{},weights:{},waists:{},weeklyNotes:{},archives:[],lastExport:null});
+ const app=document.getElementById('app'); let model=blank(), db=null, mode='opening',tab='workouts',day='mon',week=weekOf(today()),saveTimer=null,installPrompt=null;
+ function today(){return dateString(new Date())}
+ function dateString(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+ function parseDate(s){const a=String(s).split('-').map(Number);return new Date(a[0],a[1]-1,a[2],12)}
+ function plusDays(s,n){let d=parseDate(s);d.setDate(d.getDate()+n);return dateString(d)}
+ function weekOf(s){let d=parseDate(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return dateString(d)}
+ function sessionDate(w){return plusDays(week,w.offset)}
+ function niceDate(s,opts){return parseDate(s).toLocaleDateString(undefined,opts||{month:'short',day:'numeric'})}
+ function clean(v){return String(v===undefined||v===null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+ function num(v){const n=Number(v);return Number.isFinite(n)&&n>0&&n<1000?n:null}
+ function saved(){return mode==='ok'?'Saved on device':mode==='fallback'?'Saved locally':mode==='error'?'Storage problem':'Loading…'}
+ function statusHtml(){return `<span class="status ${mode==='error'?'bad':''}" title="Data is stored in this browser on this device">${mode==='error'?'⚠':'●'} ${saved()}</span>`}
+ async function openDB(){return new Promise((resolve,reject)=>{if(!window.indexedDB){reject(new Error('No indexedDB'));return}const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE_NAME))req.result.createObjectStore(STORE_NAME)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+ async function readDB(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE_NAME,'readonly');const req=tx.objectStore(STORE_NAME).get('state');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+ async function writeDB(snapshot){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE_NAME,'readwrite');tx.objectStore(STORE_NAME).put(snapshot,'state');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+ function isValid(x){return x&&typeof x==='object'&&x.version===1&&x.sessions&&typeof x.sessions==='object'&&x.weights&&x.waists}
+ function normalize(x){const b=blank();return {...b,...x,settings:{...b.settings,...(x.settings||{})},sessions:x.sessions||{},weights:x.weights||{},waists:x.waists||{},weeklyNotes:x.weeklyNotes||{},archives:Array.isArray(x.archives)?x.archives:[]}}
+ function localRead(){try{const x=JSON.parse(localStorage.getItem(LOCAL_KEY));return isValid(x)?normalize(x):null}catch{return null}}
+ function localWrite(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(model));return true}catch{return false}}
+ async function initialize(){const local=localRead();let remote=null;try{db=await openDB();remote=await readDB();mode='ok'}catch(e){mode='fallback'}
+  if(!local&&!remote&&mode==='fallback'&&!canWriteLocal()){mode='error'}
+  model=normalize(isValid(local)&&(!isValid(remote)||local.updatedAt>remote.updatedAt)?local:isValid(remote)?remote:blank());
+  localWrite();render();if(mode==='ok'&&local&&(!remote||local.updatedAt>remote.updatedAt))flushDB();
+  if('serviceWorker' in navigator && location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+  if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)document.body.classList.add('installed');
+ }
+ function canWriteLocal(){try{localStorage.setItem('__liftlog_probe','1');localStorage.removeItem('__liftlog_probe');return true}catch{return false}}
+ let writes=Promise.resolve();
+ function flushDB(){if(!db)return;const snapshot=JSON.parse(JSON.stringify(model));writes=writes.then(()=>writeDB(snapshot)).catch(e=>{console.warn('Database write failed',e);mode=canWriteLocal()?'fallback':'error';updateStatus()});}
+ function updateStatus(){const el=document.getElementById('saveStatus');if(el)el.outerHTML=`<span id="saveStatus">${statusHtml()}</span>`}
+ function save(){model.updatedAt=Date.now();if(!localWrite()&&!db)mode='error';clearTimeout(saveTimer);saveTimer=setTimeout(flushDB,120);updateStatus()}
+ window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearTimeout(saveTimer);flushDB()}});
+ window.addEventListener('pagehide',()=>{clearTimeout(saveTimer);flushDB()});
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(tab==='settings')render()});
+ function getEntry(date,id,index){return (model.sessions[date]&&model.sessions[date][id]&&model.sessions[date][id][index])||{weight:'',reps:'',done:false}}
+ function ensureEntry(date,id,index){model.sessions[date]??={};model.sessions[date][id]??={};model.sessions[date][id][index]??={weight:'',reps:'',done:false};return model.sessions[date][id][index]}
+ function statFor(w,wk=week){const date=plusDays(wk,w.offset);const total=w.exercises.reduce((acc,e)=>acc+e[2],0);let done=0,filled=0;w.exercises.forEach(e=>{for(let i=0;i<e[2];i++){const entry=getEntry(date,e[0],i);if(entry.done)done++;if(entry.weight||entry.reps)filled++}});return {total,done,filled,date}}
+ function weeklyAverage(wk){const arr=DAYS.map((_,i)=>num(model.weights[plusDays(wk,i)])).filter(v=>v!==null);return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:null}
+ function allCompleted(){return ROUTINE.reduce((n,w)=>n+statFor(w).done,0)}
+ function allSets(){return ROUTINE.reduce((n,w)=>n+statFor(w).total,0)}
+ function header(){const average=weeklyAverage(week);return `<header><div class="brand"><div class="logo" aria-hidden="true">↟</div><div><h1>Lift Log</h1><div class="sub">Your private workout tracker</div></div></div><span id="saveStatus">${statusHtml()}</span></header>
+  <section class="hero"><div class="hero-head"><div><div class="eyebrow">This week's training</div><div class="hero-title">Small gains. Strong progress.</div></div></div><div class="hero-stats"><div class="mini-stat"><div class="mini-num">${allCompleted()}/${allSets()}</div><div class="mini-lbl">Sets completed</div></div><div class="mini-stat"><div class="mini-num">${average===null?'—':average.toFixed(1)}</div><div class="mini-lbl">Avg. weight (lb)</div></div><div class="mini-stat"><div class="mini-num">${clean(model.settings.goalWeight)}</div><div class="mini-lbl">Goal weight (lb)</div></div></div></section>
+  <nav class="tabbar" aria-label="Tracker sections">${[['workouts','Workouts'],['progress','Progress'],['history','History'],['settings','Backup']].map(([k,v])=>`<button class="tab ${tab===k?'active':''}" data-action="tab" data-tab="${k}">${v}</button>`).join('')}</nav>`}
+ function weekBar(){return `<div class="weekbar"><div><div class="eyebrow">Training week</div><div style="margin-top:4px;font-weight:700;font-size:15px">${niceDate(week,{month:'short',day:'numeric'})} – ${niceDate(plusDays(week,6),{month:'short',day:'numeric',year:'numeric'})}</div></div><div class="weekcontrols"><button class="arrow" aria-label="Previous week" data-action="previous">‹</button><input aria-label="Select a date in the week" class="weekdate" type="date" value="${week}" data-field="week-date"><button class="arrow" aria-label="Next week" data-action="next">›</button></div></div>`}
+ function workoutPage(){const w=ROUTINE.find(x=>x.id===day);const s=statFor(w);return weekBar()+`<div class="pillrow">${ROUTINE.map(x=>`<button class="pill ${x.id===day?'active':''}" data-action="day" data-day="${x.id}">${x.day.slice(0,3)} · ${statFor(x).done}/${statFor(x).total}</button>`).join('')}</div>
+  <div class="card"><div class="sectionhead"><div><h2>${w.day} · ${w.focus}</h2><div class="small">${niceDate(s.date,{weekday:'long',month:'short',day:'numeric'})}</div></div><div class="small">${s.done} of ${s.total} sets</div></div><div class="progressline"><div class="progressfill" style="width:${100*s.done/s.total}%"></div></div></div>
+  ${w.exercises.map((e,j)=>exerciseHtml(w,e,j,s.date)).join('')}
+  <div class="card"><label for="session-notes" class="fieldlabel">Session notes (optional)</label><textarea id="session-notes" data-field="session-notes" data-date="${s.date}" placeholder="Energy, soreness, a new personal best, or anything to remember…">${clean(model.sessions[s.date]?._notes||'')}</textarea></div>
+  <div class="actions"><button class="btn" data-action="download-current">Export today's workout</button><button class="btn secondary" data-action="download-json">Back up all data</button></div>`}
+ function exerciseHtml(w,e,j,date){const[id,name,sets,target,time]=e;const allDone=Array.from({length:sets},(_,i)=>getEntry(date,id,i).done).every(Boolean);return `<section class="card"><div class="exercisehead"><div><div class="exercise-title">${j+1}. ${clean(name)}</div><div class="exercise-target">${sets} sets · Target ${clean(target)}</div></div>${allDone?'<span class="tick">✓ Finished</span>':''}</div>
+  <div class="setgrid"><div class="fieldlabel">Done</div><div class="fieldlabel">${time?'Load':'Weight (lb)'}</div><div class="fieldlabel">${time?'Seconds':'Reps'}</div>
+  ${Array.from({length:sets},(_,i)=>{const a=getEntry(date,id,i);return `<label class="setlabel"><input type="checkbox" data-field="set-done" data-date="${date}" data-ex="${id}" data-index="${i}" ${a.done?'checked':''}>${i+1}</label>
+  ${time?`<div class="small">Bodyweight</div>`:`<input aria-label="${clean(name)} set ${i+1} weight" class="txt" type="text" inputmode="decimal" autocomplete="off" data-field="set-weight" data-date="${date}" data-ex="${id}" data-index="${i}" placeholder="lb" value="${clean(a.weight)}">`}
+  <input aria-label="${clean(name)} set ${i+1} ${time?'seconds':'reps'}" class="txt" type="text" inputmode="decimal" autocomplete="off" data-field="set-reps" data-date="${date}" data-ex="${id}" data-index="${i}" placeholder="${time?'sec':'reps'}" value="${clean(a.reps)}">`}).join('')}</div></section>`}
+ function progressPage(){const average=weeklyAverage(week);const waist=model.waists[week]||'';const start=num(model.settings.startWeight)||200;return weekBar()+`<div class="statgrid"><div class="stat"><div class="k">Starting weight</div><div class="v">${clean(model.settings.startWeight)} <span class="u">lb</span></div></div><div class="stat"><div class="k">Goal weight</div><div class="v">${clean(model.settings.goalWeight)} <span class="u">lb</span></div></div><div class="stat"><div class="k">Weekly average</div><div class="v" id="avg-stat">${average===null?'—':average.toFixed(1)} <span class="u">${average===null?'':'lb'}</span></div></div><div class="stat"><div class="k">Change from start</div><div class="v" id="delta-stat">${average===null?'—':(average-start>0?'+':'')+(average-start).toFixed(1)} <span class="u">${average===null?'':'lb'}</span></div></div></div>
+  <section class="card"><h2>Daily weigh-ins</h2><p>Morning weigh-ins under similar conditions. You don't need to weigh yourself every day.</p><div class="measuregrid">${DAYS.map((d,i)=>{const date=plusDays(week,i);return `<div class="measure"><label for="w${i}">${d} · ${niceDate(date)}</label><input id="w${i}" class="txt" type="number" inputmode="decimal" min="20" max="800" step="0.1" placeholder="Weight in lb" value="${clean(model.weights[date]||'')}" data-field="weight" data-date="${date}"></div>`}).join('')}</div></section>
+  <section class="card"><h2>Weekly waist measurement</h2><p>Measure around your abdomen at belly-button level, relaxed, at the same time each week.</p><label class="fieldlabel" for="waist-input">Waist circumference (inches)</label><input id="waist-input" class="txt" type="number" inputmode="decimal" min="10" max="100" step="0.1" placeholder="e.g. 39.5" value="${clean(waist)}" data-field="waist" data-date="${week}" style="max-width:220px"></section>
+  <section class="card"><h2>Weekly notes</h2><textarea data-field="weekly-notes" data-date="${week}" placeholder="How your clothes fit, sleep, hunger, recovery, or what felt better this week…">${clean(model.weeklyNotes[week]||'')}</textarea></section>
+  <div class="actions"><button class="btn" data-action="download-csv">Export progress & workouts (CSV)</button><button class="btn secondary" data-action="download-json">Full backup (JSON)</button></div>`}
+ function weeksWithData(){const st=new Set();for(const d of Object.keys(model.sessions)){if(model.sessions[d]&&Object.keys(model.sessions[d]).some(k=>k!=='_notes')||model.sessions[d]?._notes)st.add(weekOf(d))}for(const d of Object.keys(model.weights))if(model.weights[d])st.add(weekOf(d));for(const d of Object.keys(model.waists))if(model.waists[d])st.add(weekOf(d));return [...st].sort().reverse()}
+ function chartSvg(){const data=weeksWithData().map(w=>({w,v:weeklyAverage(w)})).filter(x=>x.v!==null).slice(0,12).reverse();if(data.length<2)return `<p>Log weigh-ins across at least two weeks to see your weight trend here.</p>`;
+  let min=Math.min(...data.map(x=>x.v))-2,max=Math.max(...data.map(x=>x.v))+2;if(max-min<5){max=min+5}const points=data.map((x,i)=>({x:36+(i/(data.length-1))*550,y:145-(x.v-min)/(max-min)*110}));return `<svg class="bargraph" viewBox="0 0 610 185" role="img" aria-label="Weekly weight trend from ${data[0].v.toFixed(1)} to ${data[data.length-1].v.toFixed(1)} pounds" preserveAspectRatio="xMidYMid meet"><line x1="36" y1="145" x2="586" y2="145" stroke="#47616b"/><line x1="36" y1="35" x2="586" y2="35" stroke="#34525e" stroke-dasharray="4 6"/><text x="0" y="40" fill="#a9c5ce" font-size="13">${max.toFixed(0)}</text><text x="0" y="149" fill="#a9c5ce" font-size="13">${min.toFixed(0)}</text><polyline fill="none" stroke="#75e4d2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${points.map(p=>p.x+','+p.y).join(' ')}"/>${points.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="5" fill="#9dedda"/>`).join('')}<text x="36" y="171" fill="#a9c5ce" font-size="13">${niceDate(data[0].w)}</text><text x="586" y="171" fill="#a9c5ce" font-size="13" text-anchor="end">${niceDate(data[data.length-1].w)}</text></svg>`}
+ function historyPage(){const weeks=weeksWithData();return `<section class="card"><h2>Your progress over time</h2>${chartSvg()}</section><section class="card"><h2>Previous weeks</h2><p>Every week with a workout, weight, or waist entry appears here. Tap a week to review or edit it.</p>${!weeks.length?'<div class="empty">Nothing logged yet. Your workout and measurement history will appear here automatically.</div>':weeks.map(w=>{const count=ROUTINE.reduce((n,x)=>n+statFor(x,w).done,0);const avg=weeklyAverage(w);const waist=model.waists[w];return `<div class="historyrow"><div class="historyleft"><strong>${niceDate(w,{month:'short',day:'numeric',year:'numeric'})}</strong><span class="small">${count} sets completed · Avg. weight ${avg===null?'—':avg.toFixed(1)+' lb'}${waist?' · Waist '+clean(waist)+' in':''}</span></div><button class="btn secondary" data-action="open-week" data-week="${w}">Open</button></div>`}).join('')}</section>${model.archives&&model.archives.length?`<section class="card"><h2>Imported old notes</h2>${model.archives.map((a,i)=>`<div class="historyrow"><div class="historyleft"><strong>${clean(a.title||'Imported notes')}</strong><span class="small">${clean(a.created||'')}</span></div><button class="btn secondary" data-action="view-archive" data-index="${i}">View</button></div>`).join('')}</section>`:''}`}
+ function settingsPage(){return `<section class="card"><h2>Keep your workout data safe</h2><div class="notice">✓ Entries save automatically on this device as you type. You can close the app and return later.</div><p>Data stays on this device, in this browser or installed app. It does not sync between devices. Browser storage can still be cleared, so download occasional backups.</p><div class="actions"><button class="btn" data-action="download-json">Download full backup (.json)</button><button class="btn secondary" data-action="download-csv">Export spreadsheet (.csv)</button></div><div class="actions"><button class="btn secondary" data-action="restore">Restore from backup</button><button class="btn secondary" data-action="protect">Request protected storage</button></div><p id="storageMessage" class="small">${model.lastExport?'Last JSON backup: '+niceDate(model.lastExport,{year:'numeric',month:'short',day:'numeric'}):'No full backup exported yet.'}</p></section>
+ <section class="card"><h2>Install on your Android phone</h2><p>To make this a proper offline home-screen app, publish the included website files on an HTTPS host, open that link in Chrome, then choose <strong>⋮ → Add to Home screen → Install app</strong> (wording may vary).</p>${installPrompt?'<button class="btn" data-action="install">Install Lift Log</button>':'<div class="notice">Once hosted, this app can work offline after the first visit. You do not need to keep ChatGPT open.</div>'}<p>Opening the single HTML file directly is useful for trying the app, but hosted installation is recommended for reliable long-term storage.</p></section>
+ <section class="card"><h2>Goals</h2><div class="measuregrid"><div><label class="fieldlabel" for="startingWeight">Starting weight (lb)</label><input id="startingWeight" class="txt" type="number" min="20" max="800" step="0.1" value="${clean(model.settings.startWeight)}" data-field="start-weight"></div><div><label class="fieldlabel" for="goalWeight">Goal weight (lb)</label><input id="goalWeight" class="txt" type="number" min="20" max="800" step="0.1" value="${clean(model.settings.goalWeight)}" data-field="goal-weight"></div></div></section>
+ <section class="card"><h2>Bring in your old Notes app entries</h2><p>Paste your old workout notes to keep a copy inside the app. These are saved as an archive; they won't automatically fill the set fields.</p><input id="archive-title" class="txt" placeholder="Title (e.g. October workouts)" style="margin:5px 0 9px"><textarea id="archive-text" placeholder="Paste your previous workout notes here…"></textarea><div class="actions"><button class="btn secondary" data-action="archive-notes">Save archived notes</button></div></section>
+ <section class="card"><h2>Privacy and troubleshooting</h2><p>No account, advertising, analytics, or internet connection is required to log workouts. All information stays locally on your device unless you export or share a backup.</p><p>If you change browsers, reinstall, clear site data, or replace your phone, use a JSON backup to restore your history. Keep a backup in Google Drive or another safe location.</p><button class="btn danger" data-action="erase">Erase all local data…</button></section>`}
+ function render(){app.innerHTML=header()+(tab==='workouts'?workoutPage():tab==='progress'?progressPage():tab==='history'?historyPage():settingsPage())+`<div class="footer">Lift Log · Offline-first, private and locally stored<br>Back up your data regularly to guard against device loss.</div>`}
+ function updateProgressStats(){const a=weeklyAverage(week);const avg=document.getElementById('avg-stat');if(avg)avg.innerHTML=a===null?'—':a.toFixed(1)+' <span class="u">lb</span>';const delta=document.getElementById('delta-stat');if(delta)delta.innerHTML=a===null?'—':(a-num(model.settings.startWeight)>0?'+':'')+(a-num(model.settings.startWeight)).toFixed(1)+' <span class="u">lb</span>'}
+ function triggerDownload(content,name,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const anchor=document.createElement('a');anchor.href=url;anchor.download=name;document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
+ function csv(v){const s=String(v===null||v===undefined?'':v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+ function exportCSV(){const rows=[['type','date','day','exercise','set','weight_lb','reps_or_seconds','completed','waist_inches','notes']];for(const [date,session] of Object.entries(model.sessions).sort()){const w=ROUTINE.find(r=>sessionDateFor(r,date));for(const [id,sets] of Object.entries(session)){if(id==='_notes')continue;const ex=ROUTINE.flatMap(r=>r.exercises).find(e=>e[0]===id);for(const [i,entry] of Object.entries(sets)){if(typeof entry!=='object')continue;rows.push(['set',date,w?w.day:'',ex?ex[1]:id,Number(i)+1,entry.weight||'',entry.reps||'',entry.done?'yes':'no','',session._notes||''])}}}
+ for(const [date,val] of Object.entries(model.weights).sort())if(val)rows.push(['weight',date,'','','',val,'','','','']);for(const [wk,val] of Object.entries(model.waists).sort())if(val)rows.push(['waist',wk,'','','','','','',val,model.weeklyNotes[wk]||'']);return '\uFEFF'+rows.map(r=>r.map(csv).join(',')).join('\r\n')}
+ function sessionDateFor(w,date){return (parseDate(date).getDay()+6)%7===w.offset}
+ function fullBackup(){return JSON.stringify({format:'LiftLogBackup',exportedAt:new Date().toISOString(),data:model},null,2)}
+ function setBackupDate(){model.lastExport=today();save()}
+ function exportDay(){const w=ROUTINE.find(r=>r.id===day),date=sessionDate(w);const lines=[`${w.day} · ${w.focus} (${date})`];for(const e of w.exercises){lines.push(`${e[1]} (${e[3]})`);for(let i=0;i<e[2];i++){const d=getEntry(date,e[0],i);lines.push(`${d.done?'[x]':'[ ]'} Set ${i+1}: ${e[4]?(d.reps||'—')+' seconds':(d.weight||'—')+' lb × '+(d.reps||'—')+' reps'}`)}}return lines.join('\n')}
+ document.addEventListener('input',e=>{const t=e.target,f=t.dataset.field;if(!f||f==='week-date'||f==='set-done')return;if(f==='set-weight'||f==='set-reps'){const record=ensureEntry(t.dataset.date,t.dataset.ex,Number(t.dataset.index));record[f==='set-weight'?'weight':'reps']=t.value}
+ else if(f==='weight')model.weights[t.dataset.date]=t.value;
+ else if(f==='waist')model.waists[t.dataset.date]=t.value;
+ else if(f==='weekly-notes')model.weeklyNotes[t.dataset.date]=t.value;
+ else if(f==='session-notes'){model.sessions[t.dataset.date]??={};model.sessions[t.dataset.date]._notes=t.value}
+ else if(f==='start-weight')model.settings.startWeight=t.value;
+ else if(f==='goal-weight')model.settings.goalWeight=t.value;
+ save();if(f==='weight'||f==='start-weight')updateProgressStats()});
+ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.field==='set-done'){ensureEntry(t.dataset.date,t.dataset.ex,Number(t.dataset.index)).done=t.checked;save();render()}
+ if(t.dataset.field==='week-date'&&t.value){week=weekOf(t.value);render()}});
+ document.addEventListener('click',async e=>{const btn=e.target.closest('button[data-action]');if(!btn)return;const action=btn.dataset.action;
+  if(action==='tab'){tab=btn.dataset.tab;render();window.scrollTo(0,0)}
+  if(action==='day'){day=btn.dataset.day;render()}
+  if(action==='previous'){week=plusDays(week,-7);render()}
+  if(action==='next'){week=plusDays(week,7);render()}
+  if(action==='open-week'){week=btn.dataset.week;tab='workouts';day='mon';render();window.scrollTo(0,0)}
+  if(action==='download-json'){triggerDownload(fullBackup(),`LiftLog-backup-${today()}.json`,'application/json');setBackupDate();const m=document.getElementById('storageMessage');if(m)m.textContent='Backup exported. Store the downloaded JSON file somewhere safe.'}
+  if(action==='download-csv')triggerDownload(exportCSV(),`LiftLog-workouts-${today()}.csv`,'text/csv;charset=utf-8')
+  if(action==='download-current')triggerDownload(exportDay(),`LiftLog-${sessionDate(ROUTINE.find(w=>w.id===day))}.txt`,'text/plain;charset=utf-8')
+  if(action==='restore')document.getElementById('restoreFile').click();
+  if(action==='protect'){const msg=document.getElementById('storageMessage');if(!navigator.storage?.persist){if(msg)msg.textContent='Protected storage is not available in this browser. Use periodic JSON backups.';return}try{const granted=await navigator.storage.persist();if(msg)msg.textContent=granted?'Protected storage was granted by your browser. Keep backing up against device loss.':'The browser did not grant protected storage. Your data still saves locally; keep regular backups.'}catch{if(msg)msg.textContent='Storage protection could not be requested; keep regular backups.'}}
+  if(action==='install'&&installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
+  if(action==='archive-notes'){const title=document.getElementById('archive-title').value.trim()||'Imported notes',text=document.getElementById('archive-text').value.trim();if(!text){alert('Paste some notes first.');return}model.archives.push({title,text,created:today()});save();alert('Your notes have been saved in History.');render()}
+  if(action==='view-archive'){const a=model.archives[Number(btn.dataset.index)];if(a)alert(a.title+'\n\n'+a.text)}
+  if(action==='erase'){if(!confirm('Permanently erase every workout, weight, and waist entry on this device? Download a backup first.'))return;if(!confirm('This cannot be undone without a backup. Erase all data?'))return;model=blank();save();week=weekOf(today());tab='workouts';day='mon';render()}
+ });
+ document.getElementById('restoreFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const x=JSON.parse(await file.text());const data=x&&x.format==='LiftLogBackup'?x.data:x;if(!isValid(data))throw new Error('Not a supported Lift Log backup');if(!confirm('Restore this backup? It will REPLACE the current workouts and measurements on this device. Export your current data first if you need it.'))return;model=normalize(data);save();flushDB();tab='history';render();alert('Backup restored successfully.')}catch(err){alert('Could not restore: '+err.message)}finally{e.target.value=''}});
+ initialize();
+})();
+</script>
+</body>
+</html>
